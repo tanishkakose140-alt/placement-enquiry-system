@@ -9,13 +9,16 @@
         </div>
         <div class="col-lg-9">
             <div class="pes-card p-4">
-                <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-4 border-bottom">
                     <h4 class="fw-bold mb-0">{% if is_edit %}Edit Announcement{% else %}Publish New Announcement{% endif %}</h4>
                     <a href="{% url 'announcements:manage_announcements' %}" class="btn btn-sm btn-outline-secondary">Back</a>
                 </div>
 
                 <form method="post" novalidate data-loading-form>
                     {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
@@ -25,10 +28,12 @@
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Category</label>
                             {{ form.category }}
+                            {% for err in form.category.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Related Placement Drive (Optional)</label>
                             {{ form.related_drive }}
+                            {% for err in form.related_drive.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold">Announcement Details <span class="text-danger">*</span></label>

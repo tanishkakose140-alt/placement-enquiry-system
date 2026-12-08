@@ -333,3 +333,37 @@ main {
     border: 1px dashed var(--pes-border);
     border-radius: 0.85rem;
 }
+
+/* Responsive refinements for tablet and mobile viewports */
+@media (max-width: 767.98px) {
+    .pes-hero .display-4 {
+        font-size: 2rem;
+    }
+
+    .pes-footer .text-md-end a {
+        display: inline-block;
+        margin-bottom: 0.25rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .pes-navbar .navbar-brand {
+        font-size: 1rem;
+    }
+
+    .brand-badge {
+        width: 30px;
+        height: 30px;
+        font-size: 0.9rem;
+    }
+
+    .enquiry-step .step-circle {
+        width: 34px;
+        height: 34px;
+        font-size: 0.85rem;
+    }
+
+    .enquiry-step .small {
+        font-size: 0.72rem;
+    }
+}

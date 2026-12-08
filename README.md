@@ -52,7 +52,7 @@ The **Placement Enquiry System** is a full-stack web application built with **Dj
 
 ```text
 placement_enquiry_system/
-├── config/                 # Project settings, root URLs, WSGI/ASGI, compatibility init
+├── config/                 # Project settings (base + settings_prod.py), root URLs, WSGI/ASGI
 ├── accounts/               # Student registration, login/logout, profiles, RBAC, password reset
 ├── placements/             # PlacementDrive model, search/filters, eligibility checks, drive CRUD
 ├── enquiries/              # Enquiry, EnquiryResponse, EnquiryStatusHistory & tracking views
@@ -62,9 +62,11 @@ placement_enquiry_system/
 │   └── management/commands/seed_demo_data.py
 ├── templates/              # Shared base template, sidebars, error pages, app templates
 ├── static/                 # Custom CSS and JavaScript assets
-├── media/                  # Uploaded company logos and enquiry attachments
-├── .env.example            # Template for environment variables
+├── media/                  # Uploaded company logos and enquiry attachments (gitignored)
+├── .env.example            # Safe template for environment variables
+├── .gitignore              # Excludes .venv, .env, local DBs, media, staticfiles, caches
 ├── manage.py
+├── PROJECT_DEMO_GUIDE.md   # Step-by-step live college demonstration guide
 └── requirements.txt
 ```
 
@@ -299,7 +301,59 @@ python manage.py test enquiries -v 2
 
 ---
 
-## 20. Common Errors and Troubleshooting
+## 20. Git Setup and Version Control
+
+The project is initialized with Git on branch `master`, with [`.gitignore`](.gitignore) excluding `.venv/`, `__pycache__/`, `.env`, local SQLite files, `media/`, and `staticfiles/`.
+
+1. Check repository status and commit history:
+   ```bash
+   git status
+   git log --oneline
+   ```
+2. Configure your Git author identity (if not already configured):
+   ```bash
+   git config --global user.name "Your Full Name"
+   git config --global user.email "your.email@example.com"
+   ```
+3. Before committing any changes, always double-check that `.env` and database credentials are **not** tracked:
+   ```bash
+   git status
+   ```
+4. To connect and push to a new GitHub repository:
+   ```bash
+   git remote add origin https://github.com/<your-username>/placement-enquiry-system.git
+   git branch -M main
+   git push -u origin main
+   ```
+
+---
+
+## 21. Production Configuration Notes
+
+Local development uses `config/settings.py` with `DEBUG=True` from `.env`. Before deploying to a production server:
+
+1. **Use Production Settings (`config/settings_prod.py`) or set `DEBUG=False`:**
+   - Run with `DJANGO_SETTINGS_MODULE=config.settings_prod` (or set `DEBUG=False` in `.env`).
+   - When `DEBUG=False`, [`config/settings.py`](config/settings.py) enforces a non-default `SECRET_KEY` and a populated `ALLOWED_HOSTS`, and activates HTTPS security settings (`SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, `SECURE_SSL_REDIRECT`, and HSTS).
+2. **Update `.env` for Production (do not commit `.env`):**
+   - `SECRET_KEY`: Generate a strong 50+ character random key.
+   - `ALLOWED_HOSTS`: Set your production domain/server IP (e.g., `tnp.college.edu`).
+   - `CSRF_TRUSTED_ORIGINS`: Set trusted HTTPS origins (e.g., `https://tnp.college.edu`).
+   - `DB_ENGINE=postgresql`: Use PostgreSQL 15 with strong credentials.
+   - `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`: Configure `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, and `EMAIL_USE_TLS=True` for password reset emails.
+3. **Collect Static Files & Serve Media:**
+   ```bash
+   python manage.py collectstatic --noinput
+   ```
+   Configure your web server (e.g., Nginx) to serve `/static/` from `staticfiles/` and `/media/` from `media/`, and run Django with WSGI (`config.wsgi:application`) via Gunicorn or Waitress.
+4. **Run Django Deployment Check:**
+   ```bash
+   python manage.py check --deploy --settings=config.settings_prod
+   ```
+
+---
+
+## 22. Common Errors and Troubleshooting
 
 - **`.venv` Python executable not found or Access Denied**:
   - Check `.venv/pyvenv.cfg` to verify the base Python path exists. If the base Python installation moved, delete `.venv` and recreate it with `python -m venv .venv`, then run `pip install -r requirements.txt`.

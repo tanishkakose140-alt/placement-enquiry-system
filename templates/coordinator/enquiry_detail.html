@@ -129,7 +129,7 @@
                 <h6 class="fw-bold mb-3">Status Change Log</h6>
                 <ul class="list-group list-group-flush small">
                     {% for item in history %}
-                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                        <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-1">
                             <div>
                                 <span class="fw-semibold">{{ item.get_new_status_display }}</span>
                                 {% if item.changed_by %}<span class="text-muted"> by {{ item.changed_by.get_full_name|default:item.changed_by.username }}</span>{% endif %}

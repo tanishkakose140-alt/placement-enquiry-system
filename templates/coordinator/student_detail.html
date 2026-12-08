@@ -15,7 +15,7 @@
             </div>
 
             <div class="pes-card p-4 mb-4">
-                <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-4 border-bottom">
                     <div>
                         <h4 class="fw-bold mb-1">Manage Student Record</h4>
                         <p class="small text-muted mb-0">{{ student_profile.user.get_full_name|default:student_profile.user.username }} &bull; {{ student_profile.enrollment_number }}</p>
@@ -27,6 +27,9 @@
 
                 <form method="post" novalidate data-loading-form>
                     {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Full Name</label>
@@ -51,18 +54,22 @@
                         <div class="col-md-6">
                             <label class="form-label fw-semibold">Branch</label>
                             {{ form.branch }}
+                            {% for err in form.branch.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-sm-4 col-md-2">
                             <label class="form-label fw-semibold">Semester</label>
                             {{ form.semester }}
+                            {% for err in form.semester.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-sm-4 col-md-2">
                             <label class="form-label fw-semibold">CGPA</label>
                             {{ form.cgpa }}
+                            {% for err in form.cgpa.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-sm-4 col-md-2">
                             <label class="form-label fw-semibold">Backlogs</label>
                             {{ form.active_backlogs }}
+                            {% for err in form.active_backlogs.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
                         </div>
                         <div class="col-12">
                             <div class="form-check">

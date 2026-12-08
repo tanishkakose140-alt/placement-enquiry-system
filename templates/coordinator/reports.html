@@ -45,14 +45,16 @@
                     <div class="pes-card p-4 h-100">
                         <h6 class="fw-bold mb-3">Enquiries by Category</h6>
                         {% if enquiries_by_category %}
-                            <table class="table table-sm mb-0">
-                                <thead><tr><th>Category</th><th class="text-end">Count</th></tr></thead>
-                                <tbody>
-                                    {% for row in enquiries_by_category %}
-                                        <tr><td>{{ row.label }}</td><td class="text-end fw-bold">{{ row.count }}</td></tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead><tr><th>Category</th><th class="text-end">Count</th></tr></thead>
+                                    <tbody>
+                                        {% for row in enquiries_by_category %}
+                                            <tr><td>{{ row.label }}</td><td class="text-end fw-bold">{{ row.count }}</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
                         {% else %}
                             <p class="small text-muted mb-0">No enquiries recorded yet.</p>
                         {% endif %}
@@ -63,14 +65,16 @@
                     <div class="pes-card p-4 h-100">
                         <h6 class="fw-bold mb-3">Enquiries by Status</h6>
                         {% if enquiries_by_status %}
-                            <table class="table table-sm mb-0">
-                                <thead><tr><th>Status</th><th class="text-end">Count</th></tr></thead>
-                                <tbody>
-                                    {% for row in enquiries_by_status %}
-                                        <tr><td>{{ row.label }}</td><td class="text-end fw-bold">{{ row.count }}</td></tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead><tr><th>Status</th><th class="text-end">Count</th></tr></thead>
+                                    <tbody>
+                                        {% for row in enquiries_by_status %}
+                                            <tr><td>{{ row.label }}</td><td class="text-end fw-bold">{{ row.count }}</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
                         {% else %}
                             <p class="small text-muted mb-0">No enquiries recorded yet.</p>
                         {% endif %}
@@ -81,14 +85,16 @@
                     <div class="pes-card p-4 h-100">
                         <h6 class="fw-bold mb-3">Students by Branch</h6>
                         {% if students_by_branch %}
-                            <table class="table table-sm mb-0">
-                                <thead><tr><th>Branch</th><th class="text-end">Students</th></tr></thead>
-                                <tbody>
-                                    {% for row in students_by_branch %}
-                                        <tr><td>{{ row.label }}</td><td class="text-end fw-bold">{{ row.count }}</td></tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead><tr><th>Branch</th><th class="text-end">Students</th></tr></thead>
+                                    <tbody>
+                                        {% for row in students_by_branch %}
+                                            <tr><td>{{ row.label }}</td><td class="text-end fw-bold">{{ row.count }}</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
                         {% else %}
                             <p class="small text-muted mb-0">No students registered yet.</p>
                         {% endif %}
@@ -99,17 +105,19 @@
                     <div class="pes-card p-4 h-100">
                         <h6 class="fw-bold mb-3">Most Enquired Placement Drives</h6>
                         {% if top_enquired_drives %}
-                            <table class="table table-sm mb-0">
-                                <thead><tr><th>Company &amp; Role</th><th class="text-end">Enquiries</th></tr></thead>
-                                <tbody>
-                                    {% for drive in top_enquired_drives %}
-                                        <tr>
-                                            <td>{{ drive.company_name }} ({{ drive.job_role }})</td>
-                                            <td class="text-end fw-bold">{{ drive.enquiry_count }}</td>
-                                        </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
+                            <div class="table-responsive">
+                                <table class="table table-sm mb-0">
+                                    <thead><tr><th>Company &amp; Role</th><th class="text-end">Enquiries</th></tr></thead>
+                                    <tbody>
+                                        {% for drive in top_enquired_drives %}
+                                            <tr>
+                                                <td>{{ drive.company_name }} ({{ drive.job_role }})</td>
+                                                <td class="text-end fw-bold">{{ drive.enquiry_count }}</td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
                         {% else %}
                             <p class="small text-muted mb-0">No drive-specific enquiries recorded yet.</p>
                         {% endif %}

@@ -277,3 +277,12 @@ class CoordinatorStudentEditForm(forms.Form):
         if qs.exists():
             raise ValidationError("Another student already has this enrollment number.")
         return enrollment
+
+    def clean_contact_number(self):
+        phone = (self.cleaned_data.get("contact_number") or "").strip()
+        if not phone:
+            return ""
+        digits = "".join(ch for ch in phone if ch.isdigit())
+        if len(digits) < 10 or len(digits) > 15:
+            raise ValidationError("Please enter a valid 10 to 15 digit contact number.")
+        return phone
