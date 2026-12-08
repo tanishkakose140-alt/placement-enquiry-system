@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit{% else %}Add{% endif %} Placement Drive | Placement Enquiry System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include "includes/coordinator_sidebar.html" %}
+        </div>
+        <div class="col-lg-9">
+            <div class="pes-card p-4">
+                <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+                    <h4 class="fw-bold mb-0">{% if is_edit %}Edit Placement Drive{% else %}Publish New Placement Drive{% endif %}</h4>
+                    <a href="{% url 'placements:manage_drives' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" novalidate data-loading-form>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Company Name <span class="text-danger">*</span></label>
+                            {{ form.company_name }}
+                            {% for err in form.company_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Company Logo (Optional)</label>
+                            {{ form.company_logo }}
+                            {% for err in form.company_logo.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Job Role <span class="text-danger">*</span></label>
+                            {{ form.job_role }}
+                            {% for err in form.job_role.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Job Location <span class="text-danger">*</span></label>
+                            {{ form.job_location }}
+                            {% for err in form.job_location.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Package CTC (LPA) <span class="text-danger">*</span></label>
+                            {{ form.package_ctc }}
+                            {% for err in form.package_ctc.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Package Label</label>
+                            {{ form.package_display }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Minimum CGPA <span class="text-danger">*</span></label>
+                            {{ form.min_cgpa }}
+                            {% for err in form.min_cgpa.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Max Backlogs Allowed <span class="text-danger">*</span></label>
+                            {{ form.max_backlogs_allowed }}
+                            {% for err in form.max_backlogs_allowed.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Application Start Date <span class="text-danger">*</span></label>
+                            {{ form.application_start_date }}
+                            {% for err in form.application_start_date.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Application Deadline <span class="text-danger">*</span></label>
+                            {{ form.application_deadline }}
+                            {% for err in form.application_deadline.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Drive Status <span class="text-danger">*</span></label>
+                            {{ form.status }}
+                        </div>
+
+                        <div class="col-12">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <div class="form-check mb-2">
+                                    {{ form.all_branches }}
+                                    <label class="form-check-label fw-semibold" for="{{ form.all_branches.id_for_label }}">Eligible for All Branches</label>
+                                </div>
+                                <label class="form-label small fw-semibold d-block">Or Select Specific Eligible Branches:</label>
+                                <div class="row g-2">
+                                    {% for checkbox in form.branches_select %}
+                                        <div class="col-md-4 col-sm-6">
+                                            <div class="form-check">
+                                                {{ checkbox.tag }}
+                                                <label class="form-check-label small" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                {% for err in form.branches_select.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Job Description <span class="text-danger">*</span></label>
+                            {{ form.job_description }}
+                            {% for err in form.job_description.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Required Skills</label>
+                            {{ form.required_skills }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Required Documents</label>
+                            {{ form.required_documents }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Recruitment Process <span class="text-danger">*</span></label>
+                            {{ form.recruitment_process }}
+                            {% for err in form.recruitment_process.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Selection Stages <span class="text-danger">*</span></label>
+                            {{ form.selection_stages }}
+                            {% for err in form.selection_stages.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Additional Instructions</label>
+                            {{ form.additional_instructions }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-navy px-4" data-loading-text="Saving Drive...">
+                            <i class="bi bi-check-circle-fill me-2"></i>{% if is_edit %}Update Drive{% else %}Publish Drive{% endif %}
+                        </button>
+                        <a href="{% url 'placements:manage_drives' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

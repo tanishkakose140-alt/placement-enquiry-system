@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}My Profile | Placement Enquiry System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include "includes/student_sidebar.html" %}
+        </div>
+        <div class="col-lg-9">
+            <div class="pes-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                    <div>
+                        <h4 class="fw-bold mb-1">My Student Profile</h4>
+                        <p class="small text-muted mb-0">Keep your branch, semester, and CGPA updated for accurate drive eligibility checks.</p>
+                    </div>
+                    <span class="badge badge-soft-blue fs-6 px-3 py-2">{{ profile.enrollment_number }}</span>
+                </div>
+
+                <form method="post" novalidate data-loading-form>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Enrollment Number (Read-only)</label>
+                            <input type="text" class="form-control bg-light" value="{{ profile.enrollment_number }}" disabled readonly>
+                            <div class="form-text">Contact the T&amp;P Coordinator if your enrollment number needs correction.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.full_name.id_for_label }}">Full Name</label>
+                            {{ form.full_name }}
+                            {% for err in form.full_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.email.id_for_label }}">College Email</label>
+                            {{ form.email }}
+                            {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.contact_number.id_for_label }}">Contact Number</label>
+                            {{ form.contact_number }}
+                            {% for err in form.contact_number.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.branch.id_for_label }}">Branch</label>
+                            {{ form.branch }}
+                            {% for err in form.branch.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold" for="{{ form.semester.id_for_label }}">Semester</label>
+                            {{ form.semester }}
+                            {% for err in form.semester.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold" for="{{ form.cgpa.id_for_label }}">CGPA</label>
+                            {{ form.cgpa }}
+                            {% for err in form.cgpa.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold" for="{{ form.active_backlogs.id_for_label }}">Backlogs</label>
+                            {{ form.active_backlogs }}
+                            {% for err in form.active_backlogs.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-navy px-4" data-loading-text="Saving Profile...">
+                            <i class="bi bi-save-fill me-2"></i>Save Profile Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

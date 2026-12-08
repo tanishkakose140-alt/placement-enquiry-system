@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Manage Placement Drives | Placement Enquiry System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include "includes/coordinator_sidebar.html" %}
+        </div>
+        <div class="col-lg-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h4 class="fw-bold mb-0">Manage Placement Drives</h4>
+                    <p class="small text-muted mb-0">Publish, edit, archive, or remove campus recruitment opportunities.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    {% if show_archived %}
+                        <a href="{% url 'placements:manage_drives' %}" class="btn btn-outline-navy btn-sm">View Active Drives</a>
+                    {% else %}
+                        <a href="{% url 'placements:manage_drives' %}?archived=1" class="btn btn-outline-secondary btn-sm">Archived Drives</a>
+                    {% endif %}
+                    <a href="{% url 'placements:create_drive' %}" class="btn btn-navy btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i>Add Drive
+                    </a>
+                </div>
+            </div>
+
+            <form method="get" class="pes-card p-3 mb-4">
+                {% if show_archived %}<input type="hidden" name="archived" value="1">{% endif %}
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search company or job role...">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">All Statuses</option>
+                            {% for code, label in status_choices %}
+                                <option value="{{ code }}" {% if status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-navy btn-sm flex-grow-1">Search</button>
+                        <a href="{% url 'placements:manage_drives' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </div>
+            </form>
+
+            {% if page_obj.object_list %}
+                <div class="pes-card overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Company &amp; Role</th>
+                                    <th>CTC</th>
+                                    <th>Min CGPA</th>
+                                    <th>Deadline</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for drive in page_obj %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'placements:drive_detail' drive.pk %}" class="fw-bold text-dark text-decoration-none">{{ drive.company_name }}</a>
+                                            <div class="small text-muted">{{ drive.job_role }}</div>
+                                        </td>
+                                        <td class="small fw-semibold">{{ drive.formatted_package }}</td>
+                                        <td class="small">{{ drive.min_cgpa }}</td>
+                                        <td class="small">{{ drive.application_deadline|date:"d M Y" }}</td>
+                                        <td>
+                                            <span class="badge rounded-pill {% if drive.status == 'OPEN' %}badge-drive-open{% elif drive.status == 'UPCOMING' %}badge-drive-upcoming{% else %}badge-drive-closed{% endif %}">
+                                                {{ drive.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <a href="{% url 'placements:edit_drive' drive.pk %}" class="btn btn-sm btn-outline-navy" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-warning text-dark"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#confirmActionModal"
+                                                    data-action-url="{% url 'placements:toggle_archive_drive' drive.pk %}"
+                                                    data-modal-title="{% if drive.is_archived %}Restore{% else %}Archive{% endif %} Placement Drive"
+                                                    data-modal-body="Are you sure you want to {% if drive.is_archived %}restore{% else %}archive{% endif %} {{ drive.company_name }} ({{ drive.job_role }})?"
+                                                    data-modal-btn="{% if drive.is_archived %}Restore{% else %}Archive{% endif %}"
+                                                    data-modal-btn-class="btn-warning"
+                                                    title="{% if drive.is_archived %}Restore{% else %}Archive{% endif %}">
+                                                <i class="bi {% if drive.is_archived %}bi-arrow-counterclockwise{% else %}bi-archive{% endif %}"></i>
+                                            </button>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#confirmActionModal"
+                                                    data-action-url="{% url 'placements:delete_drive' drive.pk %}"
+                                                    data-modal-title="Delete Placement Drive"
+                                                    data-modal-body="Permanently delete {{ drive.company_name }} ({{ drive.job_role }})? This action cannot be undone."
+                                                    data-modal-btn="Delete"
+                                                    data-modal-btn-class="btn-danger"
+                                                    title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% include "includes/pagination.html" %}
+            {% else %}
+                <div class="empty-state-box">
+                    <i class="bi bi-briefcase fs-1 text-muted"></i>
+                    <h5 class="mt-3 fw-bold">No Drives Here</h5>
+                    <p class="small text-muted mb-3">Publish a new placement drive to get started.</p>
+                    <a href="{% url 'placements:create_drive' %}" class="btn btn-navy btn-sm">Add Placement Drive</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

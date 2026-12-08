@@ -1,0 +1,47 @@
+<div class="d-lg-none mb-3">
+    <button class="btn btn-navy w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#studentSidebarMenu" aria-expanded="false">
+        <span><i class="bi bi-list me-2"></i>Student Menu</span>
+        <i class="bi bi-chevron-down"></i>
+    </button>
+</div>
+<div class="collapse d-lg-block" id="studentSidebarMenu">
+    <aside class="pes-sidebar">
+        <div class="px-2 pb-3 mb-2 border-bottom">
+            <div class="small text-muted text-uppercase fw-bold">Student Portal</div>
+            <div class="fw-bold text-dark text-truncate">{{ user.get_full_name|default:user.username }}</div>
+            {% if user.student_profile %}
+                <div class="small text-primary fw-semibold">{{ user.student_profile.enrollment_number }}</div>
+            {% endif %}
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}" href="{% url 'dashboard:student_dashboard' %}">
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            </a>
+            <a class="nav-link {% if request.resolver_match.app_name == 'placements' %}active{% endif %}" href="{% url 'placements:drive_list' %}">
+                <i class="bi bi-briefcase-fill"></i> Placement Drives
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'submit_enquiry' %}active{% endif %}" href="{% url 'enquiries:submit_enquiry' %}">
+                <i class="bi bi-plus-circle-fill"></i> Submit Enquiry
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name in 'student_enquiry_list,student_enquiry_detail' %}active{% endif %}" href="{% url 'enquiries:student_enquiry_list' %}">
+                <i class="bi bi-chat-left-text-fill"></i> My Enquiries
+            </a>
+            <a class="nav-link {% if request.resolver_match.app_name == 'notifications' %}active{% endif %}" href="{% url 'notifications:notification_list' %}">
+                <i class="bi bi-bell-fill"></i> Notifications
+                {% if unread_notification_count > 0 %}
+                    <span class="badge rounded-pill bg-danger ms-auto">{{ unread_notification_count }}</span>
+                {% endif %}
+            </a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'student_profile' %}active{% endif %}" href="{% url 'accounts:student_profile' %}">
+                <i class="bi bi-person-badge-fill"></i> My Profile
+            </a>
+            <hr class="my-2">
+            <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="nav-link text-danger w-100 border-0 bg-transparent text-start">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </button>
+            </form>
+        </nav>
+    </aside>
+</div>

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Placement Announcements | Placement Enquiry System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <span class="section-kicker mb-1">Notice Board</span>
+            <h2 class="fw-bold mb-0">Placement Announcements</h2>
+        </div>
+        {% if is_coordinator %}
+            <a href="{% url 'announcements:create_announcement' %}" class="btn btn-navy">
+                <i class="bi bi-plus-lg me-2"></i>Publish Announcement
+            </a>
+        {% endif %}
+    </div>
+
+    <form method="get" class="pes-card p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Search Notices</label>
+                <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Search title or details...">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for code, label in category_choices %}
+                        <option value="{{ code }}" {% if filters.category == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-navy flex-grow-1">Filter</button>
+                <a href="{% url 'announcements:announcement_list' %}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    {% if page_obj.object_list %}
+        <div class="row g-3">
+            {% for notice in page_obj %}
+                <div class="col-12">
+                    <div class="pes-card p-4 {% if notice.is_important %}border-start border-4 border-primary{% endif %}">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge badge-soft-blue">{{ notice.get_category_display }}</span>
+                                {% if notice.is_important %}
+                                    <span class="badge bg-danger-subtle text-danger"><i class="bi bi-exclamation-circle me-1"></i>Important</span>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ notice.created_at|date:"d M Y, h:i A" }}</small>
+                        </div>
+                        <h5 class="fw-bold mb-2">{{ notice.title }}</h5>
+                        <p class="text-secondary mb-2" style="white-space: pre-line;">{{ notice.content }}</p>
+                        {% if notice.related_drive %}
+                            <a href="{% url 'placements:drive_detail' notice.related_drive.pk %}" class="btn btn-sm btn-outline-navy mt-1">
+                                <i class="bi bi-briefcase me-1"></i>View Drive: {{ notice.related_drive.company_name }}
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {% include "includes/pagination.html" %}
+    {% else %}
+        <div class="empty-state-box">
+            <i class="bi bi-megaphone fs-1 text-muted"></i>
+            <h5 class="mt-3 fw-bold">No Announcements Found</h5>
+            <p class="small text-muted mb-0">Official notices from the Training &amp; Placement Cell will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

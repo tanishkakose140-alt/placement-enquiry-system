@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ student_profile.enrollment_number }} | Manage Student{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include "includes/coordinator_sidebar.html" %}
+        </div>
+        <div class="col-lg-9">
+            <div class="mb-3">
+                <a href="{% url 'dashboard:coordinator_students' %}" class="text-decoration-none small fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Students List
+                </a>
+            </div>
+
+            <div class="pes-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+                    <div>
+                        <h4 class="fw-bold mb-1">Manage Student Record</h4>
+                        <p class="small text-muted mb-0">{{ student_profile.user.get_full_name|default:student_profile.user.username }} &bull; {{ student_profile.enrollment_number }}</p>
+                    </div>
+                    <span class="badge {% if student_profile.user.is_active %}bg-success-subtle text-success{% else %}bg-danger-subtle text-danger{% endif %} px-3 py-2">
+                        {% if student_profile.user.is_active %}Active Account{% else %}Inactive Account{% endif %}
+                    </span>
+                </div>
+
+                <form method="post" novalidate data-loading-form>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name</label>
+                            {{ form.full_name }}
+                            {% for err in form.full_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Enrollment Number</label>
+                            {{ form.enrollment_number }}
+                            {% for err in form.enrollment_number.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">College Email</label>
+                            {{ form.email }}
+                            {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Contact Number</label>
+                            {{ form.contact_number }}
+                            {% for err in form.contact_number.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Branch</label>
+                            {{ form.branch }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Semester</label>
+                            {{ form.semester }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">CGPA</label>
+                            {{ form.cgpa }}
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label fw-semibold">Backlogs</label>
+                            {{ form.active_backlogs }}
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                {{ form.is_active }}
+                                <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">
+                                    Account Active (Allow login)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-navy px-4" data-loading-text="Updating...">
+                            <i class="bi bi-save-fill me-2"></i>Update Student Record
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="pes-card p-4">
+                <h5 class="fw-bold mb-3">Student's Enquiries</h5>
+                {% if student_enquiries %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Subject</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for enq in student_enquiries %}
+                                    <tr>
+                                        <td class="fw-bold text-primary">{{ enq.enquiry_id }}</td>
+                                        <td class="small">{{ enq.subject }}</td>
+                                        <td><span class="badge badge-soft-blue">{{ enq.get_category_display }}</span></td>
+                                        <td>
+                                            <span class="badge rounded-pill {% if enq.status == 'SUBMITTED' %}badge-status-submitted{% elif enq.status == 'UNDER_REVIEW' %}badge-status-under-review{% else %}badge-status-resolved{% endif %}">
+                                                {{ enq.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{% url 'enquiries:coordinator_enquiry_detail' enq.enquiry_id %}" class="btn btn-sm btn-outline-navy">Open</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="small text-muted mb-0">This student has not submitted any enquiries yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

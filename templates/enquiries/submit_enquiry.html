@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Submit Enquiry | Placement Enquiry System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include "includes/student_sidebar.html" %}
+        </div>
+        <div class="col-lg-9">
+            <div class="pes-card p-4">
+                <div class="pb-3 mb-4 border-bottom">
+                    <h4 class="fw-bold mb-1">Submit Placement Enquiry</h4>
+                    <p class="small text-muted mb-0">Your question will receive a unique tracking ID and be routed directly to the T&amp;P Coordinator.</p>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" novalidate data-loading-form>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" for="{{ form.subject.id_for_label }}">Enquiry Subject <span class="text-danger">*</span></label>
+                            {{ form.subject }}
+                            {% for err in form.subject.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.category.id_for_label }}">Enquiry Category <span class="text-danger">*</span></label>
+                            {{ form.category }}
+                            {% for err in form.category.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold" for="{{ form.placement_drive.id_for_label }}">Related Company / Drive (Optional)</label>
+                            {{ form.placement_drive }}
+                            {% for err in form.placement_drive.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" for="{{ form.question.id_for_label }}">Detailed Question <span class="text-danger">*</span></label>
+                            {{ form.question }}
+                            {% for err in form.question.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold" for="{{ form.attachment.id_for_label }}">Supporting Attachment (Optional)</label>
+                            {{ form.attachment }}
+                            <div class="form-text">Allowed formats: PDF, PNG, JPG, JPEG, DOC, DOCX (max 5 MB).</div>
+                            {% for err in form.attachment.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-navy px-4" data-loading-text="Submitting...">
+                            <i class="bi bi-send-fill me-2"></i>Submit Enquiry
+                        </button>
+                        <a href="{% url 'enquiries:student_enquiry_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

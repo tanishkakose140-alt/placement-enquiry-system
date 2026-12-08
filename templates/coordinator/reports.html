@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Placement &amp; Enquiry Reports | Coordinator Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include "includes/coordinator_sidebar.html" %}
+        </div>
+        <div class="col-lg-9">
+            <div class="mb-4">
+                <h4 class="fw-bold mb-1">Dashboard Reports &amp; Analytics</h4>
+                <p class="small text-muted mb-0">Live database summary of student registrations, placement drives, and enquiry resolution.</p>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="small text-muted">Registered Students</div>
+                        <div class="fs-2 fw-bold text-primary">{{ total_students }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="small text-muted">Active Drives</div>
+                        <div class="fs-2 fw-bold text-primary">{{ total_drives }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="small text-muted">Total Enquiries</div>
+                        <div class="fs-2 fw-bold text-dark">{{ total_enquiries }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <div class="stat-card">
+                        <div class="small text-muted">Resolution Rate</div>
+                        <div class="fs-2 fw-bold text-success">{{ resolution_rate }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="pes-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Enquiries by Category</h6>
+                        {% if enquiries_by_category %}
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Category</th><th class="text-end">Count</th></tr></thead>
+                                <tbody>
+                                    {% for row in enquiries_by_category %}
+                                        <tr><td>{{ row.label }}</td><td class="text-end fw-bold">{{ row.count }}</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <p class="small text-muted mb-0">No enquiries recorded yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="pes-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Enquiries by Status</h6>
+                        {% if enquiries_by_status %}
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Status</th><th class="text-end">Count</th></tr></thead>
+                                <tbody>
+                                    {% for row in enquiries_by_status %}
+                                        <tr><td>{{ row.label }}</td><td class="text-end fw-bold">{{ row.count }}</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <p class="small text-muted mb-0">No enquiries recorded yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="pes-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Students by Branch</h6>
+                        {% if students_by_branch %}
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Branch</th><th class="text-end">Students</th></tr></thead>
+                                <tbody>
+                                    {% for row in students_by_branch %}
+                                        <tr><td>{{ row.label }}</td><td class="text-end fw-bold">{{ row.count }}</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <p class="small text-muted mb-0">No students registered yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="pes-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Most Enquired Placement Drives</h6>
+                        {% if top_enquired_drives %}
+                            <table class="table table-sm mb-0">
+                                <thead><tr><th>Company &amp; Role</th><th class="text-end">Enquiries</th></tr></thead>
+                                <tbody>
+                                    {% for drive in top_enquired_drives %}
+                                        <tr>
+                                            <td>{{ drive.company_name }} ({{ drive.job_role }})</td>
+                                            <td class="text-end fw-bold">{{ drive.enquiry_count }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <p class="small text-muted mb-0">No drive-specific enquiries recorded yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

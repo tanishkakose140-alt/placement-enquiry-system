@@ -1,0 +1,313 @@
+# Placement Enquiry System
+
+## 1. Project Introduction
+
+The **Placement Enquiry System** is a full-stack web application built with **Django 4.2**, **Bootstrap 5.3**, and **SQLite / PostgreSQL** for a college Training & Placement (T&P) Cell. It centralizes campus placement drive notices, automated student eligibility checking, placement announcements, and structured student-to-coordinator enquiry resolution in one portal.
+
+---
+
+## 2. Project Objectives
+
+- Replace scattered placement messages across emails, chat groups, and noticeboards with a single verified portal.
+- Enable students to browse placement drives, filter opportunities, and check eligibility automatically against their academic profile.
+- Provide a trackable enquiry system where every student question receives a unique reference ID (`ENQ-YYYY-NNNN`) and moves transparently through **Submitted -> Under Review -> Resolved**.
+- Give T&P Coordinators a dedicated dashboard to publish drives, answer enquiries, manage student records, broadcast announcements, and review summary analytics.
+
+---
+
+## 3. Main Features
+
+- **Role-Based Authentication & Access Control**:
+  - Separate Student Login and T&P Coordinator Login portals.
+  - Login using either college email or username/enrollment number (`accounts.backends.EmailOrUsernameBackend`).
+  - Password reset workflow and POST-only logout.
+  - Strict permission enforcement (`@student_required`, `@coordinator_required`) so students cannot access coordinator pages or other students' enquiries.
+- **Placement Drives & Eligibility Engine**:
+  - Browse, search, filter (branch, minimum CGPA, minimum package, status), and sort placement drives.
+  - Live eligibility evaluation (`Eligible`, `Not Eligible` with reasons, or `Eligibility Information Incomplete`).
+  - Coordinator drive creation, editing, archiving/restoring, and deletion with company logo validation.
+- **Structured Student Enquiries**:
+  - Categorized enquiry submission linked optionally to a placement drive, with validated file attachments (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.doc`, `.docx`, up to 5 MB).
+  - Automatic unique ID generation (`ENQ-YYYY-NNNN`) and complete `EnquiryStatusHistory` audit log.
+  - Coordinator response thread and quick status updates.
+- **Announcements & In-App Notifications**:
+  - Public announcement board with keyword and category filtering.
+  - Automatic student notifications for enquiry responses, status changes, and important announcements, with unread badge counts and mark-as-read controls.
+- **Dashboards & Reports**:
+  - Personalized Student Dashboard with live drive eligibility, recent enquiries, and announcements.
+  - Coordinator Dashboard with real-time enquiry queues, student directory search/edit, and database-aggregated reports.
+
+---
+
+## 4. Technology Stack
+
+- **Backend**: Python, Django 4.2 (`Django>=4.2,<4.3`)
+- **Frontend**: Django Templates (HTML5), Bootstrap 5.3.3, Bootstrap Icons, CSS3, Vanilla JavaScript
+- **Database**: SQLite (default for local development) or PostgreSQL 15 (configurable via `.env`)
+- **Libraries**: `psycopg2-binary`, `python-dotenv`, `Pillow`
+
+---
+
+## 5. Django App Structure
+
+```text
+placement_enquiry_system/
+├── config/                 # Project settings, root URLs, WSGI/ASGI, compatibility init
+├── accounts/               # Student registration, login/logout, profiles, RBAC, password reset
+├── placements/             # PlacementDrive model, search/filters, eligibility checks, drive CRUD
+├── enquiries/              # Enquiry, EnquiryResponse, EnquiryStatusHistory & tracking views
+├── announcements/          # Official T&P announcements and coordinator management
+├── notifications/          # Notification model, service helpers, context processor, read views
+├── dashboard/              # Home page, student/coordinator dashboards, student directory, reports
+│   └── management/commands/seed_demo_data.py
+├── templates/              # Shared base template, sidebars, error pages, app templates
+├── static/                 # Custom CSS and JavaScript assets
+├── media/                  # Uploaded company logos and enquiry attachments
+├── .env.example            # Template for environment variables
+├── manage.py
+└── requirements.txt
+```
+
+---
+
+## 6. System Requirements
+
+- **Operating System**: Windows 10/11, macOS, or Linux
+- **Python**: Python 3.11 or 3.12 recommended for Django 4.2 (note: if running on Python 3.14 via an existing environment, `config/__init__.py` includes a targeted compatibility shim for Django 4.2's `BaseContext.__copy__`)
+- **Database**: SQLite 3 (bundled with Python) or PostgreSQL 15+
+
+---
+
+## 7. Python Installation and Virtual Environment Setup
+
+1. Verify Python is installed:
+   ```bash
+   python --version
+   ```
+2. Open a terminal in the project root folder (`placement_enquiry_system`).
+3. Create a virtual environment (skip if `.venv` already exists and works):
+   ```bash
+   python -m venv .venv
+   ```
+4. Activate the virtual environment:
+   - **Windows PowerShell**:
+     ```powershell
+     .\.venv\Scripts\Activate.ps1
+     ```
+   - **Windows Command Prompt**:
+     ```cmd
+     .venv\Scripts\activate.bat
+     ```
+   - **macOS / Linux**:
+     ```bash
+     source .venv/bin/activate
+     ```
+
+> **Note on Existing `.venv`**: In this workspace, `.venv` points to `C:\Users\tanis\anaconda3\python.exe` (Python 3.14.6). If `.venv` breaks after moving/uninstalling Anaconda, delete `.venv` and recreate it with `python -m venv .venv`.
+
+---
+
+## 8. Dependency Installation
+
+With the virtual environment activated, install the project packages:
+
+```bash
+pip install -r requirements.txt
+```
+
+The `requirements.txt` file installs:
+- `Django>=4.2,<4.3`
+- `psycopg2-binary>=2.9.9`
+- `python-dotenv>=1.0.0`
+- `Pillow>=10.0.0`
+
+---
+
+## 9. Environment Variable Configuration
+
+Copy `.env.example` to `.env` in the project root:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edit `.env` as needed:
+
+```dotenv
+SECRET_KEY=replace-with-a-strong-random-secret-key
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+# Supported values: sqlite, postgresql
+DB_ENGINE=sqlite
+
+# PostgreSQL 15 settings (used when DB_ENGINE=postgresql)
+DB_NAME=placement_enquiry_db
+DB_USER=postgres
+DB_PASSWORD=your_postgres_password
+DB_HOST=localhost
+DB_PORT=5432
+
+# Email backend for password reset links
+EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+DEFAULT_FROM_EMAIL=tnp-cell@college.edu
+```
+
+> Never commit `.env` or real database passwords to version control.
+
+---
+
+## 10. SQLite Setup (Default Local Setup)
+
+SQLite works out of the box with zero external database installation:
+
+1. Ensure `.env` has `DB_ENGINE=sqlite`.
+2. Run migrations (Section 12). Django will use `db.sqlite3` in the project root.
+
+---
+
+## 11. PostgreSQL 15 Setup (Optional / Production)
+
+1. Install and start PostgreSQL 15 on port `5432`.
+2. Create the database in `psql` or pgAdmin:
+   ```sql
+   CREATE DATABASE placement_enquiry_db;
+   ```
+3. Update `.env`:
+   ```dotenv
+   DB_ENGINE=postgresql
+   DB_NAME=placement_enquiry_db
+   DB_USER=postgres
+   DB_PASSWORD=your_actual_postgres_password
+   DB_HOST=localhost
+   DB_PORT=5432
+   ```
+4. Apply migrations and optionally seed demo data.
+
+---
+
+## 12. Database Migration Commands
+
+Check project configuration and apply all migrations:
+
+```bash
+python manage.py check
+python manage.py showmigrations
+python manage.py makemigrations --check --dry-run
+python manage.py migrate
+```
+
+---
+
+## 13. Creating a Superuser
+
+To access Django Admin (`/admin/`) and manage users/groups directly:
+
+```bash
+python manage.py createsuperuser
+```
+
+Any user with `is_superuser=True`, `is_staff=True`, or membership in the `Coordinator` group can access the Coordinator portal.
+
+---
+
+## 14. Loading Demo Data
+
+Load sample students, a coordinator account, placement drives, enquiries, responses, announcements, and notifications:
+
+```bash
+python manage.py seed_demo_data
+```
+
+The command is **idempotent**—running it multiple times will not create duplicate records.
+
+---
+
+## 15. Running the Django Development Server
+
+Start the server locally:
+
+```bash
+python manage.py runserver
+```
+
+Then open:
+- **Home Page**: http://127.0.0.1:8000/
+- **Student Login**: http://127.0.0.1:8000/accounts/login/
+- **Coordinator Login**: http://127.0.0.1:8000/accounts/coordinator/login/
+- **Django Admin**: http://127.0.0.1:8000/admin/
+
+---
+
+## 16. Demo Login Credentials
+
+After running `python manage.py seed_demo_data`, you can sign in with:
+
+### Coordinator Account
+- **Username**: `coordinator_demo`
+- **Email**: `coordinator@college.edu`
+- **Password**: `Coord@12345`
+
+### Student Accounts
+| Name | Enrollment Number | Email | Branch | CGPA | Backlogs | Password |
+|---|---|---|---|---|---|---|
+| Aarav Sharma | `0101CS231001` | `aarav.demo@college.edu` | CSE | 8.65 | 0 | `Student@12345` |
+| Priya Nair | `0101IT231014` | `priya.demo@college.edu` | IT | 7.40 | 0 | `Student@12345` |
+| Rohan Mehta | `0101EC231022` | `rohan.demo@college.edu` | ECE | 6.20 | 1 | `Student@12345` |
+| Neha Kulkarni | `0101ME231008` | `neha.demo@college.edu` | ME | 7.90 | 0 | `Student@12345` |
+
+---
+
+## 17. Main Student Workflow
+
+1. Open the home page (`/`) and explore live statistics, drives, and announcements.
+2. Register a new student account (`/accounts/register/`) or log in at `/accounts/login/`.
+3. View personalized metrics and eligibility summaries on the Student Dashboard (`/dashboard/student/`).
+4. Browse, search, and filter placement drives (`/placements/`) and open a drive detail page to see live eligibility results (`Eligible`, `Not Eligible`, or `Incomplete`).
+5. Submit a categorized enquiry (`/enquiries/submit/`) with an optional attachment and receive an `ENQ-YYYY-NNNN` tracking ID.
+6. Monitor enquiry progress (`Submitted -> Under Review -> Resolved`) and coordinator replies in **My Enquiries** (`/enquiries/my/`).
+7. View unread alerts in **Notifications** (`/notifications/`) and official notices in **Announcements** (`/announcements/`).
+8. Update academic/contact details in **My Profile** (`/accounts/profile/`).
+
+---
+
+## 18. Main Coordinator Workflow
+
+1. Sign in at `/accounts/coordinator/login/`.
+2. Review overall placement, student, and enquiry metrics on the Coordinator Dashboard (`/dashboard/coordinator/`).
+3. Manage student enquiries (`/enquiries/manage/`): open an enquiry, mark it **Under Review**, post an official reply, and mark it **Resolved** (automatically notifying the student).
+4. Create, edit, archive/restore, or delete placement drives (`/placements/manage/`).
+5. Publish, edit, or remove announcements (`/announcements/manage/`) and trigger student notifications for important notices.
+6. Search, filter, inspect, and update student profiles in **Students** (`/dashboard/coordinator/students/`).
+7. View category, status, branch, and resolution-rate analytics in **Reports** (`/dashboard/coordinator/reports/`).
+
+---
+
+## 19. Running Automated Tests
+
+Run the full test suite across all six apps:
+
+```bash
+python manage.py test -v 2
+```
+
+Run tests for a single app (for example, `enquiries`):
+
+```bash
+python manage.py test enquiries -v 2
+```
+
+---
+
+## 20. Common Errors and Troubleshooting
+
+- **`.venv` Python executable not found or Access Denied**:
+  - Check `.venv/pyvenv.cfg` to verify the base Python path exists. If the base Python installation moved, delete `.venv` and recreate it with `python -m venv .venv`, then run `pip install -r requirements.txt`.
+- **PostgreSQL `Connection refused` on port `5432`**:
+  - Ensure the PostgreSQL 15 service is installed and running, and verify `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, and `DB_PORT` in `.env`. To work locally without PostgreSQL, set `DB_ENGINE=sqlite` in `.env`.
+- **`DisallowedHost` error when opening the site**:
+  - Add your host/IP to `ALLOWED_HOSTS` in `.env` (for example `ALLOWED_HOSTS=127.0.0.1,localhost`).
+- **Password reset emails do not arrive in an inbox**:
+  - By default `EMAIL_BACKEND` is `django.core.mail.backends.console.EmailBackend`, so reset emails print directly to the terminal running `runserver`. Configure an SMTP backend in `.env` for real email delivery.
+- **Media/uploaded images or attachments not loading in local development**:
+  - Ensure `DEBUG=True` in `.env` so Django serves `MEDIA_URL` (`/media/`) via `config/urls.py`.

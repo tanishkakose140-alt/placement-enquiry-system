@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ enquiry.enquiry_id }} | Placement Enquiry System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            {% include "includes/student_sidebar.html" %}
+        </div>
+        <div class="col-lg-9">
+            <div class="mb-3">
+                <a href="{% url 'enquiries:student_enquiry_list' %}" class="text-decoration-none small fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i>Back to My Enquiries
+                </a>
+            </div>
+
+            <!-- Enquiry Status Tracking Card -->
+            <div class="pes-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                    <div>
+                        <span class="badge badge-soft-blue mb-1">{{ enquiry.enquiry_id }}</span>
+                        <h4 class="fw-bold mb-1">{{ enquiry.subject }}</h4>
+                        <div class="small text-muted">
+                            Category: <strong>{{ enquiry.get_category_display }}</strong> &bull;
+                            Submitted on {{ enquiry.created_at|date:"d M Y, h:i A" }}
+                            {% if enquiry.placement_drive %}
+                                &bull; Drive: <a href="{% url 'placements:drive_detail' enquiry.placement_drive.pk %}">{{ enquiry.placement_drive.company_name }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <span class="badge rounded-pill fs-6 px-3 py-2 {% if enquiry.status == 'SUBMITTED' %}badge-status-submitted{% elif enquiry.status == 'UNDER_REVIEW' %}badge-status-under-review{% else %}badge-status-resolved{% endif %}">
+                        {{ enquiry.get_status_display }}
+                    </span>
+                </div>
+
+                <!-- Visual Progress Indicator -->
+                <div class="progress mb-2" style="height: 8px;">
+                    <div class="progress-bar {% if enquiry.status == 'RESOLVED' %}bg-success{% elif enquiry.status == 'UNDER_REVIEW' %}bg-warning{% else %}bg-info{% endif %}"
+                         role="progressbar"
+                         style="width: {{ enquiry.status_progress_percent }}%;"
+                         aria-valuenow="{{ enquiry.status_progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+                <div class="enquiry-stepper">
+                    <div class="enquiry-step {% if enquiry.status == 'SUBMITTED' %}current{% else %}completed{% endif %}">
+                        <div class="step-circle"><i class="bi bi-send-check"></i></div>
+                        <div class="small fw-bold">Submitted</div>
+                        <div class="small text-muted">Received by T&amp;P Cell</div>
+                    </div>
+                    <div class="enquiry-step {% if enquiry.status == 'UNDER_REVIEW' %}current{% elif enquiry.status == 'RESOLVED' %}completed{% endif %}">
+                        <div class="step-circle"><i class="bi bi-search"></i></div>
+                        <div class="small fw-bold">Under Review</div>
+                        <div class="small text-muted">Coordinator reviewing</div>
+                    </div>
+                    <div class="enquiry-step {% if enquiry.status == 'RESOLVED' %}completed{% endif %}">
+                        <div class="step-circle"><i class="bi bi-check-lg"></i></div>
+                        <div class="small fw-bold">Resolved</div>
+                        <div class="small text-muted">
+                            {% if enquiry.resolved_at %}{{ enquiry.resolved_at|date:"d M Y" }}{% else %}Response provided{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+                <h6 class="fw-bold">Your Question</h6>
+                <p class="text-secondary mb-3" style="white-space: pre-line;">{{ enquiry.question }}</p>
+                {% if enquiry.attachment %}
+                    <a href="{{ enquiry.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-navy">
+                        <i class="bi bi-paperclip me-1"></i>Download Attachment
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Coordinator Responses -->
+            <div class="pes-card p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-reply-all-fill text-primary me-2"></i>Coordinator Responses</h5>
+                {% if responses %}
+                    {% for resp in responses %}
+                        <div class="p-3 rounded-3 bg-light border-start border-4 border-success {% if not forloop.last %}mb-3{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold text-dark">
+                                    <i class="bi bi-person-badge me-1 text-success"></i>
+                                    {{ resp.responder.get_full_name|default:resp.responder.username|default:"T&P Coordinator" }}
+                                </span>
+                                <small class="text-muted">{{ resp.created_at|date:"d M Y, h:i A" }}</small>
+                            </div>
+                            <p class="mb-0 text-secondary" style="white-space: pre-line;">{{ resp.message }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-muted small">
+                        <i class="bi bi-clock-history me-1"></i>No coordinator response yet. You will receive a notification as soon as the T&amp;P Cell replies.
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Status Audit Timeline -->
+            <div class="pes-card p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Status History</h6>
+                <ul class="list-group list-group-flush small">
+                    {% for item in history %}
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-semibold">{{ item.get_new_status_display }}</span>
+                                {% if item.note %}<span class="text-muted"> &mdash; {{ item.note }}</span>{% endif %}
+                            </div>
+                            <span class="text-muted">{{ item.changed_at|date:"d M Y, h:i A" }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
