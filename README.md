@@ -140,15 +140,19 @@ SECRET_KEY=replace-with-a-strong-random-secret-key
 DEBUG=True
 ALLOWED_HOSTS=127.0.0.1,localhost
 
-# Supported values: sqlite, postgresql
+# Option 1 (Neon / Cloud PostgreSQL): Use DATABASE_URL
+# DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB_NAME?sslmode=require&channel_binding=require
+
+# Option 2: Supported values: sqlite, postgresql
 DB_ENGINE=sqlite
 
-# PostgreSQL 15 settings (used when DB_ENGINE=postgresql)
+# PostgreSQL settings (used when DATABASE_URL is unset and DB_ENGINE=postgresql)
 DB_NAME=placement_enquiry_db
 DB_USER=postgres
 DB_PASSWORD=your_postgres_password
 DB_HOST=localhost
 DB_PORT=5432
+DB_SSLMODE=
 
 # Email backend for password reset links
 EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
@@ -168,14 +172,24 @@ SQLite works out of the box with zero external database installation:
 
 ---
 
-## 11. PostgreSQL 15 Setup (Optional / Production)
+## 11. PostgreSQL Setup (Local or Neon Cloud)
 
+### Option A: Neon / Cloud PostgreSQL via `DATABASE_URL`
+1. Create a PostgreSQL database (for example, on Neon) and copy its connection URI.
+2. Add `DATABASE_URL` to your local `.env` file (never commit real credentials):
+   ```dotenv
+   DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB_NAME?sslmode=require&channel_binding=require
+   DB_CONN_MAX_AGE=60
+   ```
+3. Apply migrations and optionally seed demo data (Sections 12–14).
+
+### Option B: Local PostgreSQL 15
 1. Install and start PostgreSQL 15 on port `5432`.
 2. Create the database in `psql` or pgAdmin:
    ```sql
    CREATE DATABASE placement_enquiry_db;
    ```
-3. Update `.env`:
+3. Update `.env` (leave `DATABASE_URL` unset):
    ```dotenv
    DB_ENGINE=postgresql
    DB_NAME=placement_enquiry_db

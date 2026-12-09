@@ -6,6 +6,7 @@ via environment variables loaded from .env.
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 from django.contrib.messages import constants as messages
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
@@ -81,28 +82,63 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Database configuration (PostgreSQL 15 or SQLite fallback)
-DB_ENGINE = os.getenv("DB_ENGINE", "sqlite").strip().lower()
+def _build_database_config():
+    """Build Django's DATABASES setting from DATABASE_URL, DB_ENGINE, or SQLite fallback."""
+    conn_max_age = int(os.getenv("DB_CONN_MAX_AGE", "60"))
+    database_url = os.getenv("DATABASE_URL", "").strip()
 
-if DB_ENGINE in ("postgresql", "postgres"):
-    DATABASES = {
-        "default": {
+    if database_url:
+        parsed = urlparse(database_url)
+        if parsed.scheme not in ("postgres", "postgresql"):
+            raise ImproperlyConfigured(
+                f"Unsupported DATABASE_URL scheme '{parsed.scheme}'. Expected 'postgresql' or 'postgres'."
+            )
+        db_name = parsed.path.lstrip("/")
+        if not db_name or not parsed.hostname:
+            raise ImproperlyConfigured(
+                "DATABASE_URL must include a hostname and database name."
+            )
+        options = {key: values[-1] for key, values in parse_qs(parsed.query).items() if values}
+        config = {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": unquote(db_name),
+            "USER": unquote(parsed.username or ""),
+            "PASSWORD": unquote(parsed.password or ""),
+            "HOST": parsed.hostname,
+            "PORT": str(parsed.port or 5432),
+            "CONN_MAX_AGE": conn_max_age,
+            "CONN_HEALTH_CHECKS": True,
+        }
+        if options:
+            config["OPTIONS"] = options
+        return {"default": config}
+
+    db_engine = os.getenv("DB_ENGINE", "sqlite").strip().lower()
+    if db_engine in ("postgresql", "postgres"):
+        config = {
             "ENGINE": "django.db.backends.postgresql",
             "NAME": os.getenv("DB_NAME", "placement_enquiry_db"),
             "USER": os.getenv("DB_USER", "postgres"),
             "PASSWORD": os.getenv("DB_PASSWORD", ""),
             "HOST": os.getenv("DB_HOST", "localhost"),
             "PORT": os.getenv("DB_PORT", "5432"),
-            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "60")),
+            "CONN_MAX_AGE": conn_max_age,
+            "CONN_HEALTH_CHECKS": True,
         }
-    }
-else:
-    DATABASES = {
+        sslmode = os.getenv("DB_SSLMODE", "").strip()
+        if sslmode:
+            config["OPTIONS"] = {"sslmode": sslmode}
+        return {"default": config}
+
+    return {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+
+
+DATABASES = _build_database_config()
 
 # Authentication backends (allows login with email or username)
 AUTHENTICATION_BACKENDS = [
